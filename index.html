@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌑 SHADOW X — FILE VAULT</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Courier New',monospace}
+body{background:#0a0a0f;color:#00ff88;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{width:100%;max-width:480px;background:#101018;border:1px solid #00ff8833;border-radius:14px;padding:26px;box-shadow:0 0 40px #00ff8822}
+h1{color:#ff0044;font-size:20px;text-align:center;margin-bottom:4px}
+.sub{text-align:center;color:#888;font-size:11px;margin-bottom:20px}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #ffffff14;font-size:13px}
+.row b{color:#fff}
+.btn{display:block;width:100%;text-align:center;margin-top:20px;padding:14px;background:#00ff88;color:#000;font-weight:bold;text-decoration:none;border-radius:10px;font-size:15px}
+.btn:active{transform:scale(.97)}
+.status{text-align:center;font-size:11px;color:#666;margin-top:14px}
+.err{color:#ff0044;text-align:center;padding:20px 0;font-size:13px}
+.spin{animation:p 1s infinite linear}
+@keyframes p{to{opacity:.3}}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🌑 SHADOW X VAULT</h1>
+<div class="sub">one user • one file • latest only</div>
+<div id="box"><div class="err spin">⏳ Loading...</div></div>
+<div class="status" id="st">auto-refresh: 15s</div>
+</div>
+<script>
+const q=new URLSearchParams(location.search);
+const u=q.get("u"), r=q.get("r");
+const box=document.getElementById("box");
+async function load(){
+ if(!u||!r){box.innerHTML='<div class="err">❌ Link incomplete (u/r missing)</div>';return}
+ try{
+  const ir=await fetch("https://api.github.com/repos/"+r+"/contents/index.json?"+Date.now());
+  if(!ir.ok) throw 0;
+  const j=await ir.json();
+  const idx=JSON.parse(atob(j.content.replace(/\n/g,"")));
+  const f=(idx.files||{})[u];
+  if(!f){box.innerHTML='<div class="err">😕 No file yet.<br>Bot se generate karo — file yahan aayegi.</div>';return}
+  const raw="https://raw.githubusercontent.com/"+r+"/main/"+f.path;
+  box.innerHTML=
+   '<div class="row"><span>📄 File</span><b>'+f.name+'</b></div>'+
+   '<div class="row"><span>📦 Size</span><b>'+(f.size/1024).toFixed(1)+' KB</b></div>'+
+   '<div class="row"><span>🕐 Uploaded</span><b>'+new Date(f.ts*1000).toLocaleString()+'</b></div>'+
+   '<a class="btn" href="'+raw+'" download>⬇️ DOWNLOAD</a>';
+  document.getElementById("st").textContent="✅ live • auto-refresh 15s";
+ }catch(e){box.innerHTML='<div class="err">❌ Repo/file not found.<br>Check link ya repo public hai?</div>'}
+}
+load(); setInterval(load,15000);
+</script>
+</body>
+</html>
